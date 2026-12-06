@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this database, please cite the article below."
+title: "Breakwater-integrated WECs database"
+type: dataset
+url: "https://breakwaterwecs.github.io/"
+repository-code: "https://github.com/breakwaterwecs/breakwaterwecs.github.io"
+license: CC-BY-SA-4.0
+authors:
+  - family-names: Calheiros-Cabral
+    given-names: Tomás
+    orcid: "https://orcid.org/0000-0002-7846-8311"
+preferred-citation:
+  type: article
+  title: "Harnessing wave energy through breakwater integration: A review of technologies, deployment strategies and an open-access database"
+  authors:
+    - family-names: Calheiros-Cabral
+      given-names: Tomás
+      orcid: "https://orcid.org/0000-0002-7846-8311"
+    - family-names: Rosa-Santos
+      given-names: P.
+      orcid: "https://orcid.org/0000-0002-3768-3314"
+    - family-names: Taveira-Pinto
+      given-names: F.
+      orcid: "https://orcid.org/0000-0003-4337-8428"
+    - family-names: Lara
+      given-names: J. L.
+  journal: "Renewable and Sustainable Energy Reviews"
+  volume: 223
+  start: 115975
+  year: 2025
+  month: 11
+  doi: "10.1016/j.rser.2025.115975"

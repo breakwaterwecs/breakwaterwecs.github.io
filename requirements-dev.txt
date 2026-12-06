@@ -1,0 +1,5 @@
+# Tools for testing the site. Install with:
+#   pip install -r requirements-dev.txt
+#   python -m playwright install chromium
+pytest>=8
+playwright==1.63.0

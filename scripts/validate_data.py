@@ -18,9 +18,11 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -217,15 +219,43 @@ def all_urls(path: Path = DATA) -> list[tuple[str, str]]:
     return out
 
 
-def check_links(path: Path = DATA, timeout: float = 20) -> list[str]:
-    """Return warnings for URLs that do not respond with a 2xx/3xx status.
+DOI_URL = re.compile(r"https?://(?:dx\.)?doi\.org/(10\.\S+)$", re.I)
 
-    Some publishers answer 403 to scripts even when the page works in a browser,
-    so these are warnings to check by hand, not errors.
+
+def _doi_registered(doi: str, timeout: float) -> bool | str:
+    """Ask the DOI registry (not the publisher) whether a DOI exists.
+
+    Publishers often answer 403 to scripts, so following the DOI link is not a
+    reliable test; the handle API at doi.org is.
+    """
+    url = "https://doi.org/api/handles/" + urllib.parse.quote(doi, safe="/")
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as resp:
+            return json.load(resp).get("responseCode") == 1
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return False
+        return f"HTTP {exc.code}"
+    except Exception as exc:  # noqa: BLE001
+        return f"{type(exc).__name__}: {exc}"
+
+
+def check_links(path: Path = DATA, timeout: float = 20) -> list[str]:
+    """Return problems with the URLs in 'Relevant papers'.
+
+    DOI links are checked against the DOI registry. Other links are requested
+    directly; a few sites refuse scripts even when the page works in a browser,
+    so check reported links by hand before changing the data.
     """
     warnings = []
     headers = {"User-Agent": "Mozilla/5.0 (link checker for breakwaterwecs.github.io)"}
     for name, url in all_urls(path):
+        m = DOI_URL.match(url)
+        if m:
+            ok = _doi_registered(m.group(1), timeout)
+            if ok is not True:
+                warnings.append(f"{name}: {url} -> " + ("DOI not found" if ok is False else str(ok)))
+            continue
         req = urllib.request.Request(url, headers=headers, method="GET")
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -243,19 +273,24 @@ def check_links(path: Path = DATA, timeout: float = 20) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("csv", nargs="?", type=Path, default=DATA)
-    parser.add_argument("--check-links", action="store_true", help="request every URL in 'Relevant papers'")
+    parser.add_argument("--check-links", action="store_true", help="check every URL in 'Relevant papers'")
+    parser.add_argument("--fail-on-links", action="store_true", help="with --check-links, exit 2 if a link has a problem")
     args = parser.parse_args()
 
     errors = validate(args.csv)
     for e in errors:
         print(f"ERROR  {e}")
-    if args.check_links:
-        for w in check_links(args.csv):
-            print(f"LINK   {w}")
+    link_problems = check_links(args.csv) if args.check_links else []
+    for w in link_problems:
+        print(f"LINK   {w}")
     if errors:
         print(f"\n{len(errors)} error(s) in {args.csv}")
         return 1
     print(f"OK: {args.csv} is valid")
+    if link_problems:
+        print(f"{len(link_problems)} link(s) to check by hand")
+        if args.fail_on_links:
+            return 2
     return 0
 
 

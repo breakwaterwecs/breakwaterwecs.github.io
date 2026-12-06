@@ -2,16 +2,27 @@
 <html lang="en">
     <head>
         <meta charset="utf-8">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <!-- user-scalable=no: pinch gestures zoom the map, not the page -->
         <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
-        <link rel="stylesheet" href="./resources/ol.css">
+        <title>Map - Breakwater-integrated WECs</title>
+        <meta name="description" content="World map of Wave Energy Converters integrated into breakwaters, with technology, phase, capacity and references for each project.">
+        <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="Map - Breakwater-integrated WECs">
+        <meta property="og:description" content="World map of Wave Energy Converters integrated into breakwaters.">
+        <meta property="og:url" content="https://breakwaterwecs.github.io/map.html">
+        <meta property="og:image" content="https://breakwaterwecs.github.io/images/wavesOcean.jpg">
+        <link rel="stylesheet" href="resources/ol.css">
         <link rel="stylesheet" href="resources/fontawesome-all.min.css">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-        <link href="resources/ol-geocoder.min.css" rel="stylesheet">
-        <link rel="stylesheet" href="./resources/ol-layerswitcher.css">
-        <link rel="stylesheet" href="./resources/qgis2web.css">
+        <link rel="stylesheet" href="resources/ol-geocoder.min.css">
+        <link rel="stylesheet" href="resources/ol-layerswitcher.css">
+        <link rel="stylesheet" href="resources/qgis2web.css">
+        <link rel="stylesheet" href="resources/site.css">
         <style>
         html, body {
             background-color: #ffffff;
@@ -33,59 +44,85 @@
         }
         .ol-control > *:focus, .ol-control >*:hover {
             background-color: rgba(248, 248, 248, 0.7)!important;
-        } 
+        }
         .ol-control {
             background-color: rgba(255,255,255,.4) !important;
             padding: 3px !important;
-        } 
+        }
         #map {
             position: absolute;
-            top: 4.1em; /* Adjust this value to match the height of your nav bar */
-            bottom: 0;
+            top: var(--nav-h);
+            bottom: var(--footer-h); /* keeps the attribution visible above the footer */
             width: 100%;
+            height: auto; /* qgis2web.css sets 100%, which pushed the map bottom under the footer */
         }
-        
+        /* Long popups scroll instead of running off the top of the map */
+        #popup-content {
+            max-height: calc(100vh - var(--nav-h) - var(--footer-h) - 140px);
+            overflow-y: auto;
+        }
+        .wec-legend-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 1px solid #232323;
+            vertical-align: -1px;
+            margin: 2px 2px 2px 0;
+        }
+        .ol-control.wec-filter {
+            position: relative;
+            display: grid;
+            grid-template-columns: auto auto;
+            gap: 4px 8px;
+            align-items: center;
+            padding: 6px 8px !important;
+            margin: 4px 0 0 8px;
+            background-color: rgba(248, 248, 248, 0.95) !important;
+            font-family: Poppins, sans-serif;
+            font-size: 12px;
+            color: #333;
+            clear: both;
+            float: left;
+        }
+        .ol-control.wec-filter > * {
+            background-color: transparent !important;
+        }
+        .wec-filter label {
+            display: contents;
+        }
+        .wec-filter select {
+            font: inherit;
+            width: 170px;
+        }
+        .wec-count {
+            grid-column: 1 / -1;
+            font-size: 11px;
+        }
         </style>
-        <title>Breakwater-integrated WECs</title>
     </head>
-
-    <div id="navbar"></div>
     <body>
+        <script src="resources/site.js"></script>
 
         <div id="map">
             <div id="popup" class="ol-popup">
-                <a href="#" id="popup-closer" class="ol-popup-closer"></a>
+                <a href="#" id="popup-closer" class="ol-popup-closer" aria-label="Close"></a>
                 <div id="popup-content"></div>
             </div>
         </div>
         <script src="resources/qgis2web_expressions.js"></script>
         <script src="resources/proj4.js"></script>
         <script>proj4.defs('EPSG:3857','+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null +wktext +no_defs');</script>
-        <script src="./resources/functions.js"></script>
-        <script src="./resources/ol.js"></script>
-        <script src="./resources/ol-layerswitcher.js"></script>
+        <script src="resources/functions.js"></script>
+        <script src="resources/ol.js"></script>
+        <script src="resources/ol-layerswitcher.js"></script>
         <script src="resources/ol-geocoder.js"></script>
-        <script src="layers/WECintegratedBreakwaters_2.js"></script>
         <script src="styles/WECintegratedBreakwaters_2_style.js"></script>
-        <script src="./layers/layers.js" type="text/javascript"></script> 
-        <script src="./resources/Autolinker.min.js"></script>
-        <script src="./resources/qgis2web.js"></script>
+        <script src="layers/layers.js"></script>
+        <script src="resources/Autolinker.min.js"></script>
+        <script src="resources/qgis2web.js"></script>
+        <script src="resources/papaparse-5.4.1.min.js"></script>
+        <script src="resources/wec-data.js"></script>
+        <script src="resources/map-data.js"></script>
     </body>
-
-    <script>
-        fetch('navbar.html')
-            .then(response => response.text())
-            .then(data => document.getElementById('navbar').innerHTML = data)
-            .catch(error => console.error('Error loading navbar:', error));
-    </script>
-
-<div id="footer"></div>
-
-<script>
-    fetch('footer.html')
-        .then(response => response.text())
-        .then(data => document.getElementById('footer').innerHTML = data)
-        .catch(error => console.error('Error loading footer:', error));
-</script>
-
 </html>

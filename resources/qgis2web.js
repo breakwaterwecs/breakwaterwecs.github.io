@@ -152,7 +152,7 @@ function createPopupField(currentFeature, currentFeatureKeys, layer) {
 				if (/\.(gif|jpg|jpeg|tif|tiff|png|avif|webp|svg)$/i.test(fieldValue)) {
 					popupField += (fieldValue != null ? '<img src="images/' + fieldValue.replace(/[\\\/:]/g, '_').trim() + '" /></td>' : '');
 				} else if (/\.(mp4|webm|ogg|avi|mov|flv)$/i.test(fieldValue)) {
-					popupField += (fieldValue != null ? '<video controls><source src="images/' + fieldValue.replace(/[\\\/:]/g, '_').trim() + '" type="video/mp4">Il tuo browser non supporta il tag video.</video></td>' : '');
+					popupField += (fieldValue != null ? '<video controls><source src="images/' + fieldValue.replace(/[\\\/:]/g, '_').trim() + '" type="video/mp4">Your browser does not support the video tag.</video></td>' : '');
 				} else {
 					popupField += (fieldValue != null ? autolinker.link(fieldValue.toLocaleString()) + '</td>' : '');
 				}
@@ -471,13 +471,13 @@ var Abstract = new ol.control.Control({
             window.showAbstract = function() {
                 linkElement.classList.remove("project-abstract");
                 linkElement.classList.add("project-abstract-uncollapsed");
-                linkElement.innerHTML = 'This map lists all the breakwaters around the world that have Wave Energy Converters integrated into them, as well as providing some details about these. <br /><br />The content on this website is available for use under the condition that proper attribution is given by citing the source as ] and providing the URL.The information provided on this website is for informational purposes only. We make every effort to ensure accuracy, but we do not guarantee the completeness, reliability, or suitability of the content. By using this website, you agree that any reliance on the information is at your own risk';
+                linkElement.innerHTML = 'This map lists all the breakwaters around the world that have Wave Energy Converters integrated into them, as well as providing some details about these. <br /><br />The content on this website is available for use under the condition that proper attribution is given by citing the source as Calheiros-Cabral et al. (2025), Renewable and Sustainable Energy Reviews, 223, 115975, <a href="https://doi.org/10.1016/j.rser.2025.115975" target="_blank" rel="noopener">https://doi.org/10.1016/j.rser.2025.115975</a>, and providing the URL. The information provided on this website is for informational purposes only. We make every effort to ensure accuracy, but we do not guarantee the completeness, reliability, or suitability of the content. By using this website, you agree that any reliance on the information is at your own risk.';
             }
 
             hideAbstract();
         } else {
             linkElement.classList.add("project-abstract-uncollapsed");
-            linkElement.innerHTML = 'This map lists all the breakwaters around the world that have Wave Energy Converters integrated into them, as well as providing some details about these. <br /><br />The content on this website is available for use under the condition that proper attribution is given by citing the source as ] and providing the URL.The information provided on this website is for informational purposes only. We make every effort to ensure accuracy, but we do not guarantee the completeness, reliability, or suitability of the content. By using this website, you agree that any reliance on the information is at your own risk';
+            linkElement.innerHTML = 'This map lists all the breakwaters around the world that have Wave Energy Converters integrated into them, as well as providing some details about these. <br /><br />The content on this website is available for use under the condition that proper attribution is given by citing the source as Calheiros-Cabral et al. (2025), Renewable and Sustainable Energy Reviews, 223, 115975, <a href="https://doi.org/10.1016/j.rser.2025.115975" target="_blank" rel="noopener">https://doi.org/10.1016/j.rser.2025.115975</a>, and providing the URL. The information provided on this website is for informational purposes only. We make every effort to ensure accuracy, but we do not guarantee the completeness, reliability, or suitability of the content. By using this website, you agree that any reliance on the information is at your own risk.';
         }
 
         titleElement.appendChild(linkElement);
@@ -996,4 +996,4 @@ document.addEventListener('DOMContentLoaded', function() {
     var attributionControl = document.getElementsByClassName('bottom-attribution')[0];
     if (attributionControl) {
         bottomRightContainerDiv.appendChild(attributionControl);
-    }
+    }

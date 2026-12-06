@@ -24,7 +24,6 @@
     }
     body {
       padding-top: var(--nav-h);
-      padding-bottom: calc(var(--footer-h) + 20px);
     }
     body::before {
       content: "";
@@ -74,8 +73,8 @@
     }
     .toolbar .spacer { flex: 1; }
     .toolbar .button.primary {
-      background: #04AA6D;
-      border-color: #04AA6D;
+      background: var(--brand);
+      border-color: var(--brand);
       color: #fff;
     }
 
@@ -98,8 +97,19 @@
       hyphens: none;
     }
     #csv-table th {
-      background-color: #04AA6D;
+      background-color: var(--brand);
       color: #fff;
+    }
+    #csv-table tbody tr {
+      cursor: pointer;
+    }
+    #csv-table tbody tr:hover td {
+      background-color: #e3f1f7;
+    }
+    .details-hint {
+      font-size: 12px;
+      color: #444;
+      margin: 0 0 6px;
     }
     #csv-table td.papers {
       width: 200px;
@@ -181,9 +191,45 @@
       cursor: pointer;
     }
 
+    /* Project details popup */
+    .modal-content.details {
+      max-width: 640px;
+      width: 90%;
+    }
+    .details img {
+      width: 100%;
+      max-height: 340px;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+    .details dl {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      gap: 4px 12px;
+      font-size: 14px;
+      margin: 12px 0;
+    }
+    .details dt {
+      font-weight: 600;
+      color: #333;
+    }
+    .details dd {
+      margin: 0;
+    }
+    .details .actions a {
+      color: var(--brand);
+      font-weight: 500;
+    }
+
+    /* Phones: only the key columns; tap a row for everything else. */
     @media (max-width: 768px) {
       .table-container { margin: 8px; padding: 8px; }
       #csv-table th { word-break: normal; }
+      #csv-table .col-secondary { display: none; }
+      #csv-table { width: 100% !important; }
+      .details dl { grid-template-columns: 1fr; gap: 0 0; }
+      .details dd { margin-bottom: 6px; }
+      .modal { padding-top: 20px; }
     }
   </style>
 </head>
@@ -197,6 +243,7 @@
     <a class="button primary" href="data.csv" download="breakwater-integrated-wecs.csv">Download CSV</a>
   </div>
   <p id="load-error" hidden></p>
+  <p class="details-hint">Click a row to see all details and the photo of a project.</p>
   <table id="csv-table" class="display">
     <thead></thead>
     <tbody></tbody>
@@ -218,7 +265,7 @@
 <script>
 (function () {
   // Columns kept in data.csv but not shown in the table.
-  var HIDDEN = ['Figure', 'Comments', 'Latitude', 'Longitude'];
+  var HIDDEN = ['Figure', 'Figure credit', 'Figure source', 'Comments', 'Latitude', 'Longitude'];
   // Columns that get a filter drop-down.
   var FILTERS = ['Technology', 'Phase', 'Country', 'Type of breakwater'];
   // Columns sorted numerically (see WEC.sortKey).
@@ -227,6 +274,10 @@
     'Installed capacity (kW)', 'Capture width ratio (%)'
   ];
   var PAPERS = 'Relevant papers';
+  // Columns shown on phones; the rest are in the details popup.
+  var PRIMARY = ['Name', 'Technology', 'Country', 'Phase'];
+  // Not listed in the details popup (shown differently or internal).
+  var DETAILS_SKIP = ['Name', 'Figure', 'Figure credit', 'Figure source', 'Latitude', 'Longitude'];
   var PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
 
   var esc = WEC.escapeHtml;
@@ -267,14 +318,37 @@
     }
     var attrs = '';
     if (NUMERIC.indexOf(col) !== -1) attrs += ' data-order="' + WEC.sortKey(value) + '"';
-    if (col === PAPERS) attrs += ' class="papers"';
+    var classes = [];
+    if (col === PAPERS) classes.push('papers');
+    if (PRIMARY.indexOf(col) === -1) classes.push('col-secondary');
+    if (classes.length) attrs += ' class="' + classes.join(' ') + '"';
     return '<td' + attrs + '>' + html + '</td>';
   }
 
-  function openModal(id) {
-    document.getElementById('modal-text').innerHTML = linkify(references[id] || 'Reference not found.');
+  function showModal(title, html, wide) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-text').innerHTML = html;
+    document.querySelector('#modal .modal-content').classList.toggle('details', !!wide);
     document.getElementById('modal').classList.add('open');
     document.querySelector('#modal .close').focus();
+  }
+  function openModal(id) {
+    showModal('Reference', linkify(references[id] || 'Reference not found.'), false);
+  }
+
+  function detailsHtml(row, fields) {
+    var html = '';
+    if (row['Figure']) {
+      html += '<img src="images/' + encodeURIComponent(row['Figure']) + '" alt="' + esc(row['Name']) + '">' + WEC.creditHtml(row);
+    }
+    html += '<dl>';
+    fields.forEach(function (f) {
+      if (f.indexOf('Ref_') === 0 || DETAILS_SKIP.indexOf(f) !== -1 || !row[f]) return;
+      var value = f === PAPERS ? papersHtml(row[f]) : listHtml(row[f]);
+      html += '<dt>' + esc(f) + '</dt><dd>' + value + '</dd>';
+    });
+    html += '</dl><p class="actions"><a href="map.html?site=' + encodeURIComponent(row['Name']) + '">Show on the map &rarr;</a></p>';
+    return html;
   }
   function closeModal() {
     document.getElementById('modal').classList.remove('open');
@@ -286,9 +360,16 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') closeModal();
   });
+  var allRows = [], allFields = [];
   document.getElementById('csv-table').addEventListener('click', function (e) {
     var a = e.target.closest('.ref-link');
-    if (a) { e.preventDefault(); openModal(a.dataset.ref); }
+    if (a) { e.preventDefault(); openModal(a.dataset.ref); return; }
+    if (e.target.closest('a')) return; // other links work normally
+    var tr = e.target.closest('tbody tr');
+    if (tr && tr.dataset.index !== undefined) {
+      var row = allRows[+tr.dataset.index];
+      showModal(row['Name'], detailsHtml(row, allFields), true);
+    }
   });
 
   WEC.load().then(function (db) {
@@ -300,11 +381,15 @@
       if (f.indexOf('Ref_') === 0) refFor[f.slice(4)] = f;
     });
 
-    $('#csv-table thead').html('<tr>' + columns.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>');
+    allRows = db.rows;
+    allFields = db.fields;
+    $('#csv-table thead').html('<tr>' + columns.map(function (c) {
+      return '<th' + (PRIMARY.indexOf(c) === -1 ? ' class="col-secondary"' : '') + '>' + esc(c) + '</th>';
+    }).join('') + '</tr>');
 
     var ids = { n: 1, next: 0 };
-    var body = db.rows.map(function (row) {
-      return '<tr>' + columns.map(function (c) { return cellHtml(row, c, refFor[c], ids); }).join('') + '</tr>';
+    var body = db.rows.map(function (row, i) {
+      return '<tr data-index="' + i + '">' + columns.map(function (c) { return cellHtml(row, c, refFor[c], ids); }).join('') + '</tr>';
     }).join('');
     $('#csv-table tbody').html(body);
 

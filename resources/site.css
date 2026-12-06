@@ -51,20 +51,31 @@ body {
   .site-nav li { margin: 0 0.5em; }
 }
 
+/* The footer sits at the end of the page; only the map page keeps it fixed
+   (see body.footer-fixed, set by site.js). */
 .site-footer {
   background-color: var(--brand);
   font-family: Poppins, sans-serif;
-  font-weight: lighter;
   color: #fff;
   text-align: center;
   padding: 1em;
+  font-size: 12px;
+  box-sizing: border-box;
+  width: 100%;
+}
+body.footer-fixed .site-footer {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 1000;
-  font-size: 12px;
-  box-sizing: border-box;
+}
+
+.photo-credit {
+  display: block;
+  font-size: 11px;
+  color: #555;
+  margin-top: 2px;
 }
 .site-footer p {
   margin: 0;

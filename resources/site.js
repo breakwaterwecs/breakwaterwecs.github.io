@@ -17,6 +17,8 @@
   ];
 
   var current = location.pathname.split('/').pop() || 'index.html';
+  // The map fills the screen, so its footer stays fixed at the bottom.
+  if (current === 'map.html') document.body.classList.add('footer-fixed');
 
   var links = PAGES.map(function (p) {
     var active = p[0] === current;
@@ -28,9 +30,10 @@
 
   function addFooter() {
     document.body.insertAdjacentHTML('beforeend',
-      '<footer class="site-footer"><p>&copy; This website and its content are licensed under the ' +
+      '<footer class="site-footer"><p>The text and data on this website are licensed under the ' +
       '<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license">Creative Commons ' +
-      'Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0)</a>.</p></footer>');
+      'Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0)</a>. ' +
+      'Photos belong to their respective owners and are not covered by this licence.</p></footer>');
     updateHeights();
   }
 
@@ -39,7 +42,7 @@
     var footer = document.querySelector('.site-footer');
     var root = document.documentElement.style;
     if (nav) root.setProperty('--nav-h', nav.offsetHeight + 'px');
-    if (footer) root.setProperty('--footer-h', footer.offsetHeight + 'px');
+    if (footer) root.setProperty('--footer-h', document.body.classList.contains('footer-fixed') ? footer.offsetHeight + 'px' : '0px');
   }
 
   if (document.readyState === 'loading') {

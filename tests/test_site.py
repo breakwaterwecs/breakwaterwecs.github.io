@@ -178,6 +178,45 @@ def test_map_links_from_table(probe):
     assert href.startswith("map.html?site=")
 
 
+def test_row_click_opens_details_with_photo_and_credit(probe):
+    page = probe.goto("database.html")
+    wait_for_table(page)
+    row = next(r for r in data_rows() if r["Figure credit"] not in ("", "Unknown"))
+    page.fill(".dataTables_filter input", row["Name"])
+    page.locator("#csv-table tbody tr").first.locator("td").nth(0).click()
+    modal = page.locator("#modal")
+    modal.wait_for(state="visible")
+    assert page.locator("#modal-title").inner_text() == row["Name"]
+    assert row["Figure credit"] in modal.inner_text()
+    assert "PTO" in modal.inner_text()
+    page.wait_for_function("() => { const i = document.querySelector('#modal img'); return i && i.complete && i.naturalWidth > 0; }")
+    page.keyboard.press("Escape")
+    modal.wait_for(state="hidden")
+
+
+def test_links_in_rows_do_not_open_details(probe):
+    page = probe.goto("database.html")
+    wait_for_table(page)
+    with page.expect_navigation():
+        page.locator("#csv-table a.map-link").first.click()
+    assert "map.html?site=" in page.url
+
+
+def test_phone_table_shows_key_columns_only(mobile_probe):
+    page = mobile_probe.goto("database.html")
+    wait_for_table(page)
+    visible = [t for t in page.locator("#csv-table thead th:visible").all_inner_texts()]
+    assert [v.strip() for v in visible] == ["Name", "Technology", "Country", "Phase"]
+
+
+@pytest.mark.parametrize("path, fixed", [("index.html", False), ("database.html", False), ("about.html", False), ("map.html", True)])
+def test_footer_fixed_only_on_map(probe, path, fixed):
+    page = probe.goto(path)
+    position = page.locator(".site-footer").evaluate("e => getComputedStyle(e).position")
+    assert (position == "fixed") == fixed
+    assert "Photos belong to their respective owners" in page.locator(".site-footer").inner_text()
+
+
 def test_csv_download(probe):
     page = probe.goto("database.html")
     wait_for_table(page)
@@ -284,12 +323,30 @@ def test_map_attribution_visible(probe):
     assert box["y"] + box["height"] <= footer["y"] + 1, "Attribution is hidden behind the footer"
 
 
-def test_map_info_box_has_citation(probe):
+def test_map_has_no_extra_tools(probe):
+    """Title box, info box, measuring tool and place search were removed."""
     page = probe.goto("map.html")
-    page.hover("#abstract a")
-    text = page.locator("#abstract").inner_text()
-    assert "]" not in text
-    assert "10.1016/j.rser.2025.115975" in text
+    wait_for_map(page)
+    for sel in [".top-left-title", "#abstract", ".measure-control", ".ol-geocoder"]:
+        assert page.locator(sel).count() == 0, sel
+
+
+def test_map_popup_shows_photo_credit(probe):
+    rows = {r["Name"]: r for r in data_rows()}
+    credited = [n for n, r in rows.items() if r["Figure credit"] not in ("", "Unknown")]
+    uncredited = [n for n, r in rows.items() if r["Figure credit"] == "Unknown"]
+    page = probe.page
+    for name in credited[:2]:
+        probe.goto(f"map.html?site={name}")
+        wait_for_map(page)
+        credit = page.locator("#popup-content .photo-credit")
+        credit.wait_for()
+        assert rows[name]["Figure credit"] in credit.inner_text()
+    if uncredited:
+        probe.goto(f"map.html?site={uncredited[0]}")
+        wait_for_map(page)
+        page.locator("#popup-content img").wait_for()
+        assert page.locator("#popup-content .photo-credit").count() == 0
 
 
 # ---------------------------------------------------------------- about

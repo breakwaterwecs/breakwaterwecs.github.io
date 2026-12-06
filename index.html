@@ -2,89 +2,140 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <link rel="stylesheet" href="./resources/ol.css">
-    <link rel="stylesheet" href="resources/fontawesome-all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Breakwater-integrated WECs</title>
+    <meta name="description" content="Open-access database and map of Wave Energy Converters (WECs) integrated into breakwaters worldwide.">
+    <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Breakwater-integrated WECs database">
+    <meta property="og:description" content="Open-access database and map of Wave Energy Converters integrated into breakwaters worldwide.">
+    <meta property="og:url" content="https://breakwaterwecs.github.io/">
+    <meta property="og:image" content="https://breakwaterwecs.github.io/images/wavesOcean.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="resources/ol-geocoder.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="./resources/ol-layerswitcher.css">
-    <link rel="stylesheet" href="./resources/qgis2web.css">
+    <link rel="stylesheet" href="resources/site.css">
     <style>
     html, body {
-        background-color: #f8050500;
         margin: 0;
         padding: 0;
-        font-family: Poppins, sans-serif; //Calibri ou Calibri Narrow
-        overflow: hidden;
     }
-    
     body.home {
-        background: url('./images/wavesOcean.jpg') no-repeat center center fixed;
+        background: url('images/wavesOcean.jpg') no-repeat center center fixed;
         background-size: cover;
+        min-height: 100vh;
         display: grid;
-        grid-template-rows: 1fr 1fr 1fr; /* Divide the page into three equal rows */
+        grid-template-rows: 1fr auto 1fr; /* content vertically centred */
         color: white;
         text-align: center;
-        margin-top: 0em; /* To ensure the content is not hidden behind the fixed nav */
+        box-sizing: border-box;
+        padding: var(--nav-h) 1em var(--footer-h);
     }
     #content {
+        grid-row: 2;
+        justify-self: center;
         background-color: rgba(0, 0, 0, 0.4);
-        padding: 20px; /* Padding around the text */
-        display: inline-block; /* Only wrap the background around the content */
-        /*max-width: 1500px; /* Limit the width of the content */
-        /*margin: 4em auto; /* Center horizontally and add space from the top with the margin */
-        position: relative; /* Allow fine-tuning of the position */
-        top: -5em; /* Move the content down to fine-tune vertical positioning */
-        }
+        padding: 20px;
+        max-width: 1100px;
+    }
     #content h1 {
-    font-size: 36px; /* Adjust the size of the heading */
-    font-weight: normal;
+        font-size: clamp(26px, 5vw, 36px);
+        font-weight: normal;
     }
     #content p {
-    font-size: 16px; /* Adjust the size of the heading */
-    font-weight: lighter;
+        font-size: 16px;
+        font-weight: lighter;
     }
-    .content-wrapper {
-        width: 100%;
-        max-width: 800px;
+    #content a {
+        color: #cfe9ff;
     }
-    .content-wrapper img {
-        max-width: 100%;
-        height: auto;
-        margin: 1em 0;
+    .stats {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1em 2.5em;
+        margin: 2em 0 1em;
+        min-height: 4.2em; /* reserve space so the page does not jump when numbers load */
+    }
+    .stat-value {
+        display: block;
+        font-size: 32px;
+        font-weight: 500;
+        line-height: 1.2;
+    }
+    .stat-label {
+        font-size: 14px;
+        font-weight: lighter;
+    }
+    .actions a {
+        display: inline-block;
+        margin: 0.3em 0.5em;
+        padding: 0.5em 1.2em;
+        border: 1px solid #fff;
+        border-radius: 4px;
+        color: #fff !important;
+        text-decoration: none;
+    }
+    .actions a:hover,
+    .actions a:focus-visible {
+        background: rgba(255, 255, 255, 0.15);
+    }
+    #updated {
+        font-size: 13px !important;
+        opacity: 0.85;
     }
     </style>
-    <title>Breakwater-integrated WECs</title>
 </head>
 <body class="home">
+    <script src="resources/site.js"></script>
 
-    <div id="navbar"></div>
-
-    <div id="content">
+    <main id="content">
         <h1>Breakwater-integrated WECs database</h1>
         <p>Welcome to the first database of Wave Energy Converters integrated into breakwaters.</p>
         <p>This is an unofficial database and is for informational purposes only.</p>
-        <p style="margin-top: 3em;"><b>How to cite:</b> Calheiros-Cabral et al. (2025). "Harnessing Wave Energy Through Breakwater Integration: A Review of Technologies, Deployment Strategies and an Open-Access Database". <i>Renewable and Sustainable Energy Reviews</i>, 223, p. 115975, <a href="https://doi.org/10.1016/j.rser.2025.115975" style="white-space: nowrap;"> https://doi.org/10.1016/j.rser.2025.115975</a>.</p>
-    </div>
-    <div class="spacer"></div>
+
+        <div class="stats" id="stats" aria-live="polite"></div>
+        <p class="actions">
+            <a href="map.html">Explore the map</a>
+            <a href="database.html">Browse the database</a>
+        </p>
+        <p id="updated" hidden></p>
+
+        <p style="margin-top: 3em;"><b>How to cite:</b> Calheiros-Cabral et al. (2025). "Harnessing Wave Energy Through Breakwater Integration: A Review of Technologies, Deployment Strategies and an Open-Access Database". <i>Renewable and Sustainable Energy Reviews</i>, 223, p. 115975, <a href="https://doi.org/10.1016/j.rser.2025.115975" style="white-space: nowrap;">https://doi.org/10.1016/j.rser.2025.115975</a>.</p>
+    </main>
+
+    <script src="resources/papaparse-5.4.1.min.js"></script>
+    <script src="resources/wec-data.js"></script>
     <script>
-        fetch('navbar.html')
-            .then(response => response.text())
-            .then(data => document.getElementById('navbar').innerHTML = data)
-            .catch(error => console.error('Error loading navbar:', error));
+    (function () {
+        WEC.load().then(function (db) {
+            var rows = db.rows;
+            var countries = new Set(rows.map(function (r) { return r['Country']; }).filter(Boolean));
+            var existing = rows.filter(function (r) { return r['Phase'] === 'Existing'; }).length;
+            var stats = [
+                [rows.length, 'projects'],
+                [countries.size, 'countries'],
+                [existing, 'currently existing']
+            ];
+            document.getElementById('stats').innerHTML = stats.map(function (s) {
+                return '<div><span class="stat-value">' + s[0] + '</span><span class="stat-label">' + s[1] + '</span></div>';
+            }).join('');
+        }).catch(function (e) { console.error(e); });
+
+        // Date of the last commit that changed data.csv, from the public GitHub API.
+        // If the API is unavailable (e.g. rate-limited), the line stays hidden.
+        fetch('https://api.github.com/repos/breakwaterwecs/breakwaterwecs.github.io/commits?path=data.csv&per_page=1')
+            .then(function (r) { return r.ok ? r.json() : []; })
+            .then(function (commits) {
+                if (!commits.length) return;
+                var d = new Date(commits[0].commit.committer.date);
+                var el = document.getElementById('updated');
+                el.textContent = 'Data last updated: ' + d.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+                el.hidden = false;
+            })
+            .catch(function () {});
+    })();
     </script>
-
-    <div id="footer"></div>
-
-    <script>
-        fetch('footer.html')
-            .then(response => response.text())
-            .then(data => document.getElementById('footer').innerHTML = data)
-            .catch(error => console.error('Error loading footer:', error));
-    </script>
-
 </body>
 </html>

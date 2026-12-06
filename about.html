@@ -2,137 +2,102 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <link rel="stylesheet" href="./resources/ol.css">
-    <link rel="stylesheet" href="resources/fontawesome-all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>About - Breakwater-integrated WECs</title>
+    <meta name="description" content="About the open-access database of Wave Energy Converters integrated into breakwaters: authorship, funding, how to cite and how to contribute.">
+    <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="About - Breakwater-integrated WECs database">
+    <meta property="og:description" content="How to cite and contribute to the open-access database of breakwater-integrated Wave Energy Converters.">
+    <meta property="og:url" content="https://breakwaterwecs.github.io/about.html">
+    <meta property="og:image" content="https://breakwaterwecs.github.io/images/wavesOcean.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="resources/ol-geocoder.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="./resources/ol-layerswitcher.css">
-    <link rel="stylesheet" href="./resources/qgis2web.css">
+    <link rel="stylesheet" href="resources/site.css">
     <style>
     html, body {
-        background-color: #ffffff;
         margin: 0;
         padding: 0;
-        font-family: Poppins, sans-serif;
     }
-
+    body {
+        padding-top: var(--nav-h);
+        padding-bottom: var(--footer-h);
+    }
+    /* Fixed background as a separate layer: 'background-attachment: fixed' is ignored on iOS. */
+    body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: url('images/wavesOcean.jpg') no-repeat center center;
+        background-size: cover;
+        z-index: -1;
+    }
     .main-layout {
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
         gap: 2em;
         padding: 2em;
-        margin: 4em auto; /* Center horizontally and add space from the top with the margin */
-        flex-wrap: wrap; /* Enables wrapping on small screens */
+        flex-wrap: wrap;
     }
-
     #content, .centered-form {
         background-color: rgba(7, 0, 0, 0.3);
-        color: #ffffff;
+        color: #fff;
         padding: 20px;
-        flex: 1 1 45%; /* Grow/shrink but default to 45% width */
+        flex: 1 1 45%;
         box-sizing: border-box;
-        min-width: 300px;
+        min-width: min(300px, 100%);
     }
-
+    #content h1 {
+        font-size: 36px;
+        font-weight: normal;
+    }
+    #content p {
+        font-size: 16px;
+        font-weight: lighter;
+    }
+    #content a {
+        color: #cfe9ff;
+        overflow-wrap: anywhere;
+    }
+    .centered-form h2 {
+        font-size: 26px;
+        font-weight: normal;
+    }
     .centered-form iframe {
         width: 100%;
         height: 700px;
         border: none;
+        background: #fff;
     }
-
-    body {
-        background: url('./images/wavesOcean.jpg') no-repeat center center fixed;
-        background-size: cover;
-        margin-top: 0em; /* To ensure the content is not hidden behind the fixed nav */
-        padding: 0;
-    }
-    body::before {
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: url('./images/wavesOcean.jpg') no-repeat center center;
-    background-size: cover;
-    z-index: -1;
-    }
-    #content {
-        background-color: rgba(7, 0, 0, 0.3);
-        color: #ffffff;
-        padding: 20px; /* Padding around the text */
-        display: inline-block; /* Only wrap the background around the content */
-        /*max-width: 1500px; /* Limit the width of the content */
-        position: relative; /* Allow fine-tuning of the position */
-        top: 0em; /* Move the content down to fine-tune vertical positioning */
-        }
-    #content h1 {
-    font-size: 36px; /* Adjust the size of the heading */
-    font-weight: normal;
-    }
-    .centered-form h2 {
-        font-family: Poppins, sans-serif !important;;
-        font-size: 26px !important;; /* Adjust the size of the heading */
-        font-weight: normal !important;;
-    }
-    #content p {
-        font-size: 16px; /* Adjust the size of the heading */
-        font-weight: lighter;
-    }
-    .content-wrapper {
-        width: 100%;
-        /*max-width: 800px;*/
-    }
-    .content-wrapper img {
-        max-width: 100%;
-        height: auto;
-        margin: 1em 0;
+    @media (max-width: 600px) {
+        .main-layout { padding: 1em; }
     }
     </style>
-    <title>About - Breakwater-integrated WECs</title>
 </head>
-
-<div id="navbar"></div>
-
 <body>
-<div class="main-layout">
-    <div id="content">
+<script src="resources/site.js"></script>
+
+<main class="main-layout">
+    <section id="content">
         <h1>About</h1>
         <p>This database was created for informational purposes by Tomás Calheiros Cabral.</p>
         <p>The database may not be accurate and is constantly being updated.</p>
         <p>Feel free to submit any suggestions to <a href="mailto:breakwaterintegratedwecs@gmail.com">breakwaterintegratedwecs@gmail.com</a>.</p>
-        <p>This work was supported by the PhD scholarship grant 2021.07687.BD from FCT - Fundação para a Ciência e Tecnologia, I.P. with DOI identifier <a href="https://doi.org/10.54499/2021.07687.BD" style="white-space: nowrap;"> https://doi.org/10.54499/2021.07687.BD</a>.</p>
-        <p style="margin-top: 3em;"><b>How to cite:</b> Calheiros-Cabral et al. (2025). "Harnessing Wave Energy Through Breakwater Integration: A Review of Technologies, Deployment Strategies and an Open-Access Database". <i>Renewable and Sustainable Energy Reviews</i>, 223, p. 115975, <a href="https://doi.org/10.1016/j.rser.2025.115975" style="white-space: nowrap;"> https://doi.org/10.1016/j.rser.2025.115975</a>.</p>
-    </div>
+        <p>This work was supported by the PhD scholarship grant 2021.07687.BD from FCT - Fundação para a Ciência e Tecnologia, I.P. with DOI identifier <a href="https://doi.org/10.54499/2021.07687.BD">https://doi.org/10.54499/2021.07687.BD</a>.</p>
+        <p style="margin-top: 3em;"><b>How to cite:</b> Calheiros-Cabral et al. (2025). "Harnessing Wave Energy Through Breakwater Integration: A Review of Technologies, Deployment Strategies and an Open-Access Database". <i>Renewable and Sustainable Energy Reviews</i>, 223, p. 115975, <a href="https://doi.org/10.1016/j.rser.2025.115975">https://doi.org/10.1016/j.rser.2025.115975</a>.</p>
+        <p>The data can be downloaded as a CSV file from the <a href="database.html">Database</a> page.</p>
+    </section>
 
-    <div class="centered-form">
-        <form>
-            <h2>Send your contribution to the database by filling out the form below:</h2>
-            <iframe src="https://forms.gle/H4FmvDUhaVF9WUeG7" width="100%" height="400" frameborder="0">Loading…</iframe>
-          </form>
-    </div>
-</div>
-
-    <script>
-        fetch('navbar.html')
-            .then(response => response.text())
-            .then(data => document.getElementById('navbar').innerHTML = data)
-            .catch(error => console.error('Error loading navbar:', error));
-    </script>
-
-<div id="footer"></div>
-
-<script>
-    fetch('footer.html')
-        .then(response => response.text())
-        .then(data => document.getElementById('footer').innerHTML = data)
-        .catch(error => console.error('Error loading footer:', error));
-</script>
+    <section class="centered-form">
+        <h2>Send your contribution to the database by filling out the form below:</h2>
+        <iframe title="Contribution form"
+                src="https://docs.google.com/forms/d/e/1FAIpQLSeB_2g_chnPkLFm0SOqqI8UZeomqqR0TawHHtyc1iKqlPdxXQ/viewform?embedded=true"
+                loading="lazy">Loading…</iframe>
+        <p><a href="https://forms.gle/H4FmvDUhaVF9WUeG7" target="_blank" rel="noopener" style="color:#cfe9ff">Open the form in a new tab</a> if it does not load above.</p>
+    </section>
+</main>
 
 </body>
 </html>

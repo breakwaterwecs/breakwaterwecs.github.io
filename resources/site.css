@@ -1,0 +1,74 @@
+/* Shared styles: navbar, footer and page basics. Used by every page. */
+
+:root {
+  --brand: rgb(1, 87, 121);
+  --nav-h: 4.1em;
+  --footer-h: 45px;
+}
+
+body {
+  font-family: Poppins, sans-serif;
+}
+
+.site-nav {
+  background-color: var(--brand);
+  padding: 1em;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  font-family: Poppins, sans-serif;
+  box-sizing: border-box;
+}
+.site-nav ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.site-nav li {
+  margin: 0 1em;
+}
+.site-nav a {
+  display: block;
+  text-decoration: none;
+  color: #fff;
+  font-weight: lighter;
+  font-size: clamp(16px, 4.5vw, 24px);
+  border-bottom: 2px solid transparent;
+}
+.site-nav a:hover,
+.site-nav a:focus-visible {
+  border-bottom-color: rgba(255, 255, 255, 0.6);
+}
+.site-nav a.active {
+  border-bottom-color: #fff;
+}
+@media (max-width: 400px) {
+  .site-nav li { margin: 0 0.5em; }
+}
+
+.site-footer {
+  background-color: var(--brand);
+  font-family: Poppins, sans-serif;
+  font-weight: lighter;
+  color: #fff;
+  text-align: center;
+  padding: 1em;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+.site-footer p {
+  margin: 0;
+}
+.site-footer a {
+  color: #cfe9ff;
+}

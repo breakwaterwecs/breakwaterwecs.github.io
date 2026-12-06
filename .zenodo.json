@@ -1,0 +1,28 @@
+{
+  "title": "Breakwater-integrated WECs database",
+  "upload_type": "dataset",
+  "description": "<p>Open-access database of Wave Energy Converters (WECs) integrated into breakwaters: technology, power take-off, location, type of breakwater, phase, grid connection, installed capacity, capture width ratio and references for each project. Website: <a href=\"https://breakwaterwecs.github.io/\">https://breakwaterwecs.github.io/</a>. The data are in data.csv (UTF-8, semicolon-separated); see README.md for the column definitions.</p><p>Photos in the images/ folder belong to their respective owners (credited in data.csv) and are not covered by the CC BY-SA licence.</p><p>This work was supported by the PhD scholarship grant 2021.07687.BD from FCT - Fundação para a Ciência e Tecnologia, I.P. (<a href=\"https://doi.org/10.54499/2021.07687.BD\">https://doi.org/10.54499/2021.07687.BD</a>).</p>",
+  "creators": [
+    {
+      "name": "Calheiros-Cabral, Tomás",
+      "orcid": "0000-0002-7846-8311"
+    }
+  ],
+  "license": "cc-by-sa-4.0",
+  "keywords": [
+    "wave energy",
+    "wave energy converter",
+    "breakwater",
+    "oscillating water column",
+    "overtopping",
+    "coastal engineering",
+    "database"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.1016/j.rser.2025.115975",
+      "relation": "isSupplementTo",
+      "scheme": "doi"
+    }
+  ]
+}

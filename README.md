@@ -48,6 +48,8 @@ locale; otherwise use *Data → From Text/CSV* and pick semicolon).
 | Relevant papers | Full URLs, preferably DOIs (`https://doi.org/...`) |
 | Latitude, Longitude | Decimal degrees (WGS84) |
 | Figure | File name of a photo in `images/` (case-sensitive) |
+| Figure credit | Who owns the photo and its licence, e.g. `Claire Pegrum (2006), CC BY-SA 2.0`, or `Unknown` (then no credit is shown). Required when there is a Figure |
+| Figure source | Optional URL of the original photo; the credit links to it |
 | Ref_Installed capacity (kW) | Optional source for the capacity value; shown as a footnote [n] in the table |
 
 Rules:
@@ -59,6 +61,22 @@ Rules:
 - A new Technology, Phase or breakwater type must be added to the lists in
   `scripts/validate_data.py`; a new Technology also needs a marker colour in
   `styles/WECintegratedBreakwaters_2_style.js` (the tests check this).
+- Only add photos you may reuse (your own, CC-licensed, or with permission),
+  and always fill in `Figure credit`.
+
+### Editing safely
+
+Excel can silently damage this file: with a Portuguese locale it may turn
+`36.6` into `36,6`, drop the quotes around cells with several values, or
+change the encoding. Safer options:
+
+- Edit on github.com (pencil icon on `data.csv`); the Tests check runs on every
+  change, or
+- edit in VS Code with the *Rainbow CSV* extension (shows columns aligned).
+
+If you do use Excel, save as *CSV UTF-8 (semicolon)* and always run
+`python scripts/validate_data.py` before pushing: it catches all of the
+problems above.
 
 ## Checking changes before they go live
 
@@ -118,6 +136,26 @@ the repository to [Netlify](https://www.netlify.com/) or
 [Cloudflare Pages](https://pages.cloudflare.com/) (free): every branch
 and pull request then gets its own preview URL. No build step is needed:
 publish the repository root as-is.
+
+## Maintenance
+
+### Protect `main`
+
+So that a broken `data.csv` can never reach the website: on GitHub go to
+*Settings → Branches → Add branch protection rule*, branch name `main`, tick
+*Require status checks to pass before merging* and select **test**. Changes then
+go through a branch and pull request, and can only be merged once the tests pass.
+
+### A DOI for every release (Zenodo)
+
+1. Log in at [zenodo.org](https://zenodo.org) with your GitHub account.
+2. In Zenodo, open *Account → GitHub* and switch this repository **On**.
+3. On GitHub, create a release (*Releases → Draft a new release*, tag e.g.
+   `v1.0`). Zenodo archives it within minutes and gives it a DOI.
+
+The title, authors, licence and links come from `.zenodo.json`. Zenodo also
+gives a "concept DOI" that always points to the latest version: cite that one
+for the database in general.
 
 ## Repository layout
 

@@ -13,6 +13,8 @@ Conventions enforced (see README.md, "Data conventions"):
   * '-' means "not applicable" (e.g. year of decommissioning of a project still in place).
   * Capture width ratio is a percentage: a number (e.g. 26) or a range (e.g. 60-90).
   * Columns named 'Ref_<column>' hold the source for the value in <column>.
+  * Every photo needs a 'Figure credit' (owner and licence, or 'Unknown' until
+    found); 'Figure source' is an optional URL of the original.
 """
 from __future__ import annotations
 
@@ -48,6 +50,8 @@ EXPECTED_COLUMNS = [
     "Latitude",
     "Longitude",
     "Figure",
+    "Figure credit",
+    "Figure source",
 ]
 
 # Controlled vocabularies. To add a new category, add it here AND give it a
@@ -202,6 +206,12 @@ def validate(path: Path = DATA, images: Path = IMAGES) -> list[str]:
         if fig:
             if not (images / fig).is_file():
                 err("Figure", f"images/{fig} does not exist (file names are case-sensitive)")
+        if fig and not r["Figure credit"]:
+            err("Figure credit", "required when there is a Figure (owner and licence, or Unknown)")
+        if not fig and (r["Figure credit"] or r["Figure source"]):
+            err("Figure credit", "credit/source given but no Figure")
+        if r["Figure source"] and not re.match(r"https?://\S+$", r["Figure source"]):
+            err("Figure source", "expected a full http(s) URL")
         for rc in ref_cols:
             if r[rc] and not r[rc[4:]]:
                 err(rc, f"has a reference but '{rc[4:]}' is empty")
@@ -216,6 +226,8 @@ def all_urls(path: Path = DATA) -> list[tuple[str, str]]:
     for r in rows:
         for url in split_list(r.get("Relevant papers", "")):
             out.append((r["Name"], url))
+        if r.get("Figure source"):
+            out.append((r["Name"] + " (photo)", r["Figure source"]))
     return out
 
 

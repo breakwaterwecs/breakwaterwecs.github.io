@@ -56,8 +56,22 @@ window.WEC = (function () {
     return /^https?:\/\/\S+$/i.test(value);
   }
 
+  /* "Photo: <credit>" line for a project's photo, linked to the original when
+   * known. Empty while the credit is still 'Unknown'. */
+  function creditHtml(row) {
+    var credit = row['Figure credit'];
+    if (!credit || credit === 'Unknown') return '';
+    var text = escapeHtml(credit);
+    var src = row['Figure source'];
+    if (src && isUrl(src)) {
+      text = '<a href="' + escapeHtml(src) + '" target="_blank" rel="noopener">' + text + '</a>';
+    }
+    return '<span class="photo-credit">Photo: ' + text + '</span>';
+  }
+
   return {
     load: load,
+    creditHtml: creditHtml,
     splitList: splitList,
     escapeHtml: escapeHtml,
     sortKey: sortKey,

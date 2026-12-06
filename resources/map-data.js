@@ -9,7 +9,7 @@
     var source = jsonSource_WECintegratedBreakwaters_2;
 
     // Columns not shown in the popup.
-    var SKIP = { 'Latitude': 1, 'Longitude': 1 };
+    var SKIP = { 'Latitude': 1, 'Longitude': 1, 'Figure source': 1 };
     var FILTERS = ['Technology', 'Phase'];
     var esc = WEC.escapeHtml;
 
@@ -27,7 +27,7 @@
         fields.concat(['Database']).forEach(function (f) {
             aliases[f] = f;
             images[f] = f === 'Figure' ? 'ExternalResource' : 'TextEdit';
-            labels[f] = f === 'Figure' || f === 'Database' ? 'no label' : 'header label - always visible';
+            labels[f] = f === 'Figure' || f === 'Database' || f === 'Figure credit' ? 'no label' : 'header label - always visible';
         });
         ['_name', '_technology', '_phase', '_hidden'].forEach(function (f) {
             labels[f] = 'hidden field';
@@ -56,7 +56,12 @@
             // Popup rows follow insertion order: the link goes just before the photo.
             fields.forEach(function (f) {
                 if (f === 'Figure') props['Database'] = dbLink;
-                if (row[f]) props[f] = displayValue(f, row[f]);
+                if (f === 'Figure credit') {
+                    var credit = WEC.creditHtml(row);
+                    if (credit) props[f] = credit;
+                } else if (row[f]) {
+                    props[f] = displayValue(f, row[f]);
+                }
             });
             if (!props['Database']) props['Database'] = dbLink;
             features.push(new ol.Feature(props));

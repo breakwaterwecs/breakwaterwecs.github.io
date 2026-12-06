@@ -52,6 +52,8 @@ def _write_variant(tmp_path: Path, column: str, value: str, row: int = 0) -> Pat
         ("Relevant papers", "doi.org/10.1/abc", "not a full http(s) URL"),
         ("Figure", "missing.jpg", "does not exist"),
         ("City", " Pico", "leading/trailing spaces"),
+        ("Figure credit", "", "required when there is a Figure"),
+        ("Figure source", "geograph.org.uk/photo/1", "expected a full http(s) URL"),
     ],
 )
 def test_validator_catches(tmp_path, column, value, expected):

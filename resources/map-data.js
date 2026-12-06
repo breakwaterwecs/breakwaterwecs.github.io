@@ -103,6 +103,9 @@
         }
         el.addEventListener('change', apply);
         map.addControl(new ol.control.Control({ element: el, target: 'top-left-container' }));
+        // Filters first, above the zoom buttons.
+        var box = document.getElementById('top-left-container');
+        box.insertBefore(el, box.firstChild);
         apply();
     }
 
